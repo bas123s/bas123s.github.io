@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="LAMEAD LITE - Project Zomboid Build 42 Dedicated Server | 220 Mods | Singapore Server">
+<meta property="og:title" content="LAMEAD LITE — Project Zomboid Server">
+<meta property="og:description" content="เซิร์ฟ PZ Build 42 สุดมันส์ 220 Mods | ซอมบี้ไม่ Respawn | Singapore Server 🧟">
+<meta property="og:type" content="website">
+<title>LAMEAD LITE — Project Zomboid Server</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nosifer&family=Kanit:wght@200;300;400;600;800;900&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+Thai:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   CSS VARIABLES
+   ═══════════════════════════════════════════ */
+:root {
+  --blood: #8B0000;
+  --blood-bright: #DC143C;
+  --blood-glow: rgba(220,20,60,0.4);
+  --neon: #39FF14;
+  --neon-dim: #1a8a0a;
+  --neon-glow: rgba(57,255,20,0.3);
+  --amber: #FFB000;
+  --dark: #0a0a0a;
+  --darker: #050505;
+  --card: #111111;
+  --card-hover: #161616;
+  --border: #1a1a1a;
+  --text: #e8e8e8;
+  --text-dim: #777;
+  --text-muted: #444;
+  --radius: 12px;
+}
+
+/* ═══════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--darker);
+  color: var(--text);
+  font-family: 'Kanit', 'Noto Sans Thai', sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--blood-bright);
+  color: #fff;
+}
+
+a { color: var(--neon); text-decoration: none; transition: all 0.3s; }
+a:hover { color: #fff; text-shadow: 0 0 10px var(--neon-glow); }
+
+/* ═══════════════════════════════════════════
+   NOISE OVERLAY
+   ═══════════════════════════════════════════ */
+body::after {
+  content: '';
+  position: fixed;
+  inset: -50%;
+  width: 200%; height: 200%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 99999;
+  animation: grain 0.4s steps(1) infinite;
+}
+@keyframes grain {
+  0%,100% { transform: translate(0,0) }
+  25% { transform: translate(-1%,-1%) }
+  50% { transform: translate(1%,2%) }
+  75% { transform: translate(-2%,1%) }
+}
+
+/* ═══════════════════════════════════════════
+   SCROLL ANIMATIONS
+   ═══════════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ═══════════════════════════════════════════
+   NAVBAR
+   ═══════════════════════════════════════════ */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(5,5,5,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: all 0.4s;
+}
+.nav.scrolled { background: rgba(5,5,5,0.95); padding: 0.7rem 2rem; }
+.nav-logo {
+  font-family: 'Nosifer', cursive;
+  font-size: 1.1rem;
+  color: var(--blood-bright);
+  letter-spacing: 2px;
+}
+.nav-links { display: flex; gap: 1.5rem; }
+.nav-links a {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  transition: all 0.3s;
+}
+.nav-links a:hover { color: var(--neon); text-shadow: none; }
+
+/* ═══════════════════════════════════════════
+   HERO SECTION
+   ═══════════════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(139,0,0,0.25) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 80%, rgba(57,255,20,0.05) 0%, transparent 40%),
+    radial-gradient(ellipse at 50% 50%, rgba(10,10,10,1) 0%, var(--darker) 100%);
+}
+
+/* Animated top bar */
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--blood-bright), var(--neon), var(--blood-bright), transparent);
+  animation: scanpulse 4s ease-in-out infinite;
+}
+@keyframes scanpulse { 0%,100% { opacity: 0.3 } 50% { opacity: 1 } }
+
+/* Floating particles */
+.particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.particle {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: var(--blood-bright);
+  border-radius: 50%;
+  animation: float-up linear infinite;
+  opacity: 0;
+}
+@keyframes float-up {
+  0% { opacity: 0; transform: translateY(100vh) scale(0); }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.2; }
+  100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1.2rem;
+  background: rgba(57,255,20,0.08);
+  border: 1px solid var(--neon-dim);
+  border-radius: 50px;
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--neon);
+  margin-bottom: 2rem;
+  animation: fadeDown 1s ease-out;
+}
+.hero-badge .dot {
+  width: 6px; height: 6px;
+  background: var(--neon);
+  border-radius: 50%;
+  animation: blink 1.5s ease-in-out infinite;
+}
+@keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: 0.2 } }
+
+.hero-title {
+  font-family: 'Nosifer', cursive;
+  font-size: clamp(2.5rem, 9vw, 8rem);
+  line-height: 1;
+  color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, var(--blood-bright) 40%, var(--blood) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 60px var(--blood-glow));
+  margin-bottom: 1rem;
+  animation: fadeUp 1s ease-out;
+}
+
+.hero-sub {
+  font-weight: 200;
+  font-size: clamp(1rem, 2.5vw, 1.4rem);
+  color: var(--text-dim);
+  margin-bottom: 0.5rem;
+  animation: fadeUp 1s ease-out 0.2s both;
+}
+
+.hero-version {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  letter-spacing: 3px;
+  margin-bottom: 3rem;
+  animation: fadeUp 1s ease-out 0.3s both;
+}
+
+/* CTA Buttons */
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fadeUp 1s ease-out 0.5s both;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 2rem;
+  border-radius: 8px;
+  font-family: 'Kanit', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: none;
+  letter-spacing: 0.5px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--blood-bright) 0%, var(--blood) 100%);
+  color: #fff;
+  box-shadow: 0 4px 25px var(--blood-glow);
+}
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 35px var(--blood-glow);
+  color: #fff;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover {
+  border-color: var(--neon-dim);
+  background: rgba(57,255,20,0.05);
+  color: var(--neon);
+  transform: translateY(-3px);
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  animation: bounce 2.5s ease-in-out infinite;
+}
+.scroll-indicator .line {
+  width: 1px;
+  height: 30px;
+  background: linear-gradient(180deg, var(--text-muted), transparent);
+}
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(30px) } to { opacity: 1; transform: translateY(0) } }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-20px) } to { opacity: 1; transform: translateY(0) } }
+@keyframes bounce { 0%,100% { transform: translateY(0) } 50% { transform: translateY(10px) } }
+
+/* ═══════════════════════════════════════════
+   SERVER ADDRESS SECTION
+   ═══════════════════════════════════════════ */
+.address-section {
+  padding: 5rem 2rem;
+  text-align: center;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(57,255,20,0.04) 0%, transparent 60%),
+    var(--darker);
+}
+
+.address-card {
+  max-width: 600px;
+  margin: 0 auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2.5rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.address-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--neon-dim), var(--neon), var(--neon-dim));
+}
+
+.address-label {
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--neon);
+  margin-bottom: 1.5rem;
+  font-weight: 600;
+}
+
+.address-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(0.9rem, 2.5vw, 1.4rem);
+  color: #fff;
+  background: rgba(0,0,0,0.5);
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.3s;
+  word-break: break-all;
+  display: block;
+}
+.address-value:hover {
+  border-color: var(--neon-dim);
+  background: rgba(57,255,20,0.05);
+}
+
+.address-port {
+  margin-top: 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-dim);
+  font-size: 1rem;
+}
+.address-port strong { color: var(--neon); font-size: 1.3rem; }
+
+.copy-btn {
+  margin-top: 1.5rem;
+  padding: 0.7rem 2.5rem;
+  background: var(--neon-dim);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Kanit', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 1px;
+}
+.copy-btn:hover { background: var(--neon); transform: scale(1.05); box-shadow: 0 0 25px var(--neon-glow); }
+
+.address-note {
+  margin-top: 1.5rem;
+  padding: 0.8rem 1.2rem;
+  background: rgba(220,20,60,0.08);
+  border: 1px solid rgba(220,20,60,0.2);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #ff6b6b;
+}
+
+/* ═══════════════════════════════════════════
+   STATS BAR
+   ═══════════════════════════════════════════ */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+.stat-item {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  border-right: 1px solid var(--border);
+  transition: all 0.3s;
+}
+.stat-item:last-child { border: none; }
+.stat-item:hover { background: rgba(57,255,20,0.02); }
+.stat-number {
+  font-family: 'Nosifer', cursive;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  color: var(--neon);
+  line-height: 1;
+  filter: drop-shadow(0 0 10px var(--neon-glow));
+}
+.stat-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 0.5rem;
+}
+
+/* ═══════════════════════════════════════════
+   SECTION COMMON
+   ═══════════════════════════════════════════ */
+.section {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 6rem 2rem;
+}
+.section-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--blood-bright);
+  font-weight: 600;
+  margin-bottom: 0.8rem;
+}
+.section-title {
+  font-family: 'Nosifer', cursive;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  color: #fff;
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+.section-desc {
+  color: var(--text-dim);
+  font-weight: 300;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  max-width: 600px;
+}
+
+.divider {
+  max-width: 900px;
+  margin: 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+}
+
+/* ═══════════════════════════════════════════
+   STEPS (HOW TO JOIN)
+   ═══════════════════════════════════════════ */
+.steps-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 3rem;
+}
+
+.step-card {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1.8rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: all 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+.step-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--blood);
+  transition: all 0.4s;
+}
+.step-card:hover {
+  border-color: rgba(57,255,20,0.15);
+  background: var(--card-hover);
+  transform: translateX(8px);
+}
+.step-card:hover::before { background: var(--neon); box-shadow: 0 0 15px var(--neon-glow); }
+
+.step-num {
+  flex-shrink: 0;
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--blood-bright), var(--blood));
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Nosifer', cursive;
+  font-size: 1.2rem;
+  color: #fff;
+  transition: all 0.4s;
+}
+.step-card:hover .step-num {
+  background: linear-gradient(135deg, var(--neon), var(--neon-dim));
+  color: #000;
+  box-shadow: 0 0 20px var(--neon-glow);
+}
+
+.step-body h3 {
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 0.4rem;
+}
+.step-body p {
+  color: var(--text-dim);
+  font-weight: 300;
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+.step-body code {
+  background: rgba(57,255,20,0.08);
+  color: var(--neon);
+  padding: 0.15rem 0.6rem;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  border: 1px solid rgba(57,255,20,0.1);
+}
+.step-body a { color: var(--neon); border-bottom: 1px solid rgba(57,255,20,0.2); }
+.step-body a:hover { border-bottom-color: var(--neon); }
+
+/* Warning */
+.warning-box {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: rgba(220,20,60,0.06);
+  border: 1px solid rgba(220,20,60,0.2);
+  border-radius: var(--radius);
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.warning-box .icon { font-size: 1.8rem; flex-shrink: 0; }
+.warning-box p { color: #ff6b6b; font-size: 0.95rem; line-height: 1.6; }
+.warning-box strong { color: #ff4444; }
+
+/* ═══════════════════════════════════════════
+   FEATURES GRID
+   ═══════════════════════════════════════════ */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-top: 3rem;
+}
+
+.feature-card {
+  padding: 2rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: all 0.4s;
+  position: relative;
+  overflow: hidden;
+}
+.feature-card:hover {
+  border-color: rgba(57,255,20,0.15);
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+.feature-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--blood);
+  transition: all 0.4s;
+}
+.feature-card:hover::after { background: var(--neon); box-shadow: 0 0 15px var(--neon-glow); }
+
+.feature-icon {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  display: block;
+}
+.feature-card h3 {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+}
+.feature-card p {
+  color: var(--text-dim);
+  font-weight: 300;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════
+   MOD HIGHLIGHTS
+   ═══════════════════════════════════════════ */
+.mod-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+.mod-tag {
+  padding: 0.4rem 1rem;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  transition: all 0.3s;
+}
+.mod-tag:hover {
+  border-color: var(--neon-dim);
+  color: var(--neon);
+  background: rgba(57,255,20,0.05);
+}
+
+/* ═══════════════════════════════════════════
+   TROUBLESHOOTING
+   ═══════════════════════════════════════════ */
+.faq-list { margin-top: 2.5rem; }
+
+.faq-item {
+  border-bottom: 1px solid var(--border);
+  padding: 1.5rem 0;
+}
+.faq-q {
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: color 0.3s;
+}
+.faq-q:hover { color: var(--neon); }
+.faq-q .arrow { transition: transform 0.3s; font-size: 1.2rem; color: var(--text-muted); }
+.faq-item.open .faq-q .arrow { transform: rotate(180deg); color: var(--neon); }
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, padding 0.4s ease;
+  color: var(--text-dim);
+  font-weight: 300;
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+.faq-item.open .faq-a { max-height: 200px; padding-top: 1rem; }
+
+/* ═══════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════ */
+.footer {
+  text-align: center;
+  padding: 4rem 2rem 2rem;
+  border-top: 1px solid var(--border);
+}
+.footer-logo {
+  font-family: 'Nosifer', cursive;
+  font-size: 1.5rem;
+  color: var(--blood-bright);
+  margin-bottom: 1rem;
+}
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+.footer-links a { color: var(--text-dim); font-size: 0.85rem; }
+.footer-links a:hover { color: var(--neon); }
+.footer-copy {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .stats-bar { grid-template-columns: repeat(2, 1fr); }
+  .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+  .stat-item:nth-child(odd) { border-right: 1px solid var(--border); }
+  .stat-item:nth-last-child(-n+2) { border-bottom: none; }
+  .step-card { flex-direction: column; gap: 1rem; }
+  .features-grid { grid-template-columns: 1fr; }
+  .section { padding: 4rem 1.2rem; }
+  .footer-links { flex-direction: column; gap: 0.8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="nav" id="nav">
+  <div class="nav-logo">LAMEAD</div>
+  <div class="nav-links">
+    <a href="#join">วิธีเข้าเล่น</a>
+    <a href="#features">ฟีเจอร์</a>
+    <a href="#mods">Mods</a>
+    <a href="#faq">แก้ปัญหา</a>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="particles" id="particles"></div>
+  <div class="hero-badge"><span class="dot"></span> ONLINE NOW — BUILD 42</div>
+  <h1 class="hero-title">LAMEAD</h1>
+  <p class="hero-sub">Project Zomboid — Dedicated Server</p>
+  <p class="hero-version">V1.5 &nbsp;•&nbsp; 220 MODS &nbsp;•&nbsp; BUILD 42.15+ &nbsp;•&nbsp; SINGAPORE</p>
+  <div class="hero-actions">
+    <a href="#join" class="btn btn-primary">🎮 วิธีเข้าเล่น</a>
+    <a href="https://youtu.be/Fj6cr3FO2JI?list=RDFj6cr3FO2JI&t=27" target="_blank" class="btn btn-ghost">☁️ Steam Collection</a>
+  </div>
+  <div class="scroll-indicator">
+    SCROLL
+    <div class="line"></div>
+  </div>
+</section>
+
+<!-- ═══ SERVER ADDRESS ═══ -->
+<section class="address-section" id="server">
+  <div class="address-card reveal">
+    <div class="address-label">🖥️ SERVER ADDRESS</div>
+    <div class="address-value" id="addr" onclick="copyAddr()">alberto-aerobic.with.playit.plus</div>
+    <div class="address-port">Port: <strong>1050</strong></div>
+    <button class="copy-btn" id="copyBtn" onclick="copyAddr()">📋 คัดลอก Address</button>
+    <div class="address-note">⚠️ ต้องปิด "Use Steam Relay" ตอน Join ด้วย!</div>
+  </div>
+</section>
+
+<!-- ═══ STATS ═══ -->
+<div class="stats-bar reveal">
+  <div class="stat-item">
+    <div class="stat-number">220</div>
+    <div class="stat-label">Mods</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">16</div>
+    <div class="stat-label">Players</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">SG</div>
+    <div class="stat-label">Singapore</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number">24/7</div>
+    <div class="stat-label">Online</div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══ HOW TO JOIN ═══ -->
+<section class="section" id="join">
+  <div class="reveal">
+    <div class="section-eyebrow">How To Join</div>
+    <h2 class="section-title">วิธีเข้าเซิร์ฟ</h2>
+    <p class="section-desc">ทำตาม 5 ขั้นตอนนี้แล้วเจอกันใน Knox County</p>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>เปลี่ยนเป็น Build 42</h3>
+        <p>ใน Steam → คลิกขวา <strong>Project Zomboid</strong> → <strong>Properties</strong> → <strong>Betas</strong> → เลือก <code>unstable</code></p>
+      </div>
+    </div>
+
+    <div class="step-card reveal">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>เปิด Project Zomboid → กด Multi player</h3>
+        <p>เปิดเกมจาก Steam แล้วกด <strong> Multi player</strong> จากเมนูหลัก แล้วเพิ่ม Server</p>
+      </div>
+    </div>
+
+    <div class="step-card reveal">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>ใส่ Server Address</h3>
+        <p>ด้านขวาใส่ข้อมูล:<br>
+        IP: <code>alberto-aerobic.with.playit.plus</code><br>
+        Port: <code>1050</code><br>
+        ตั้ง Username + Password ของตัวเอง (จำไว้ ใช้ login ทุกครั้ง)</p>
+      </div>
+    </div>
+
+    <div class="step-card reveal">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h3>ปิด Steam Relay → Add → เข้าเลย!</h3>
+        <p><strong style="color: #ff6b6b;">☐ ติ๊กออก "Use Steam Relay"</strong> ← สำคัญมาก!<br>
+        กด <strong>Add</strong> → เลือกเซิร์ฟจากลิสต์ → รอโหลดสักครู่ → เล่นได้!</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="warning-box reveal">
+    <div class="icon">🚨</div>
+    <div>
+      <p><strong>ต้องปิด "Use Steam Relay" ทุกครั้ง!</strong><br>
+      ถ้าเปิด Steam Relay ไว้จะเข้าไม่ได้</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ FEATURES ═══ -->
+<section class="section" id="features">
+  <div class="reveal">
+    <div class="section-eyebrow">Server Features</div>
+    <h2 class="section-title">ฟีเจอร์เซิร์ฟ</h2>
+    <p class="section-desc">ปรับแต่งมาแล้วให้เล่นสนุก ท้าทาย มันส์กับเพื่อน</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <span class="feature-icon">🧟</span>
+      <h3>ซอมบี้ไม่ Respawn</h3>
+      <p>ฆ่าแล้วหายถาวร เคลียร์โซนได้จริง ยิ่งเล่นนานยิ่งขยายอาณาเขตได้</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">🔫</span>
+      <h3>220 Mods</h3>
+      <p>อาวุธ รถ เสื้อผ้า ของใช้ แมพใหม่ ระบบ crafting เพิ่มเติม และอีกเพียบ</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">🗺️</span>
+      <h3>แมพขยาย</h3>
+      <p>Meiya's Town, Uncle Red's Bunker, Muldraugh Fire Dept และอีกหลายพื้นที่ให้สำรวจ</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">🚗</span>
+      <h3>รถเพิ่มเต็ม</h3>
+      <p>Corvette, Porsche, Toyota Hilux, Military Vehicles, RV พร้อม interior จัดเต็ม</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">🎙️</span>
+      <h3>Voice Chat</h3>
+      <p>คุยกับเพื่อนในเกมได้เลย ระบบ proximity voice 3D</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">⚔️</span>
+      <h3>PVE Only</h3>
+      <p>โฟกัสเอาตัวรอดด้วยกัน ไม่มี PVP ไม่ต้องกลัวโดนเพื่อนหักหลัง</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ MODS ═══ -->
+<section class="section" id="mods">
+  <div class="reveal">
+    <div class="section-eyebrow">Mod Collection</div>
+    <h2 class="section-title">220 Mods ที่คัดมาแล้ว</h2>
+    <p class="section-desc">LAMEAD LITE Collection by Reegold — ทุก mod ใช้งานได้กับ Build 42.15+</p>
+  </div>
+
+  <div class="mod-tags reveal">
+    <span class="mod-tag">🔫 Vanilla Firearms Expansion</span>
+    <span class="mod-tag">🚗 Filibuster Rhymes' Used Cars</span>
+    <span class="mod-tag">🏠 More on the Floor</span>
+    <span class="mod-tag">🗺️ Meiya's Town</span>
+    <span class="mod-tag">🧪 Antibodies</span>
+    <span class="mod-tag">🍳 Sapph's Cooking</span>
+    <span class="mod-tag">🔧 Vehicle Tuner</span>
+    <span class="mod-tag">🎯 Tactical Sheaths Reborn</span>
+    <span class="mod-tag">🚐 Project RV Interior</span>
+    <span class="mod-tag">💊 Pain Sense</span>
+    <span class="mod-tag">🏗️ Industrial Works</span>
+    <span class="mod-tag">🔦 Night Vision Goggles</span>
+    <span class="mod-tag">🚬 True Smoking</span>
+    <span class="mod-tag">📖 Zomboid Storylines</span>
+    <span class="mod-tag">🎖️ Kentucky National Guard</span>
+    <span class="mod-tag">🧰 Functional Appliances</span>
+    <span class="mod-tag">🔑 Picking Meister</span>
+    <span class="mod-tag">💀 Throwing Weapons</span>
+    <span class="mod-tag">🚿 Wash Or Rot</span>
+    <span class="mod-tag">📻 True Music Jukebox</span>
+    <span class="mod-tag">+200 more...</span>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ TROUBLESHOOTING ═══ -->
+<section class="section" id="faq">
+  <div class="reveal">
+    <div class="section-eyebrow">Troubleshooting</div>
+    <h2 class="section-title">เข้าไม่ได้?</h2>
+    <p class="section-desc">เช็คปัญหาที่พบบ่อย</p>
+  </div>
+
+  <div class="faq-list reveal">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        "The server failed to respond"
+        <span class="arrow">▼</span>
+      </div>
+      <div class="faq-a">เช็คว่าปิด "Use Steam Relay" แล้ว และใส่ IP กับ Port ถูกต้อง — IP: alberto-aerobic.with.playit.plus Port: 1050</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        "Mod Mismatch" / Version ไม่ตรง
+        <span class="arrow">▼</span>
+      </div>
+      <div class="faq-a">Unsubscribe mod PZ ทั้งหมดก่อน แล้ว Subscribe ใหม่เฉพาะ LAMEAD LITE collection เท่านั้น และเช็คว่าเกมอยู่ใน Beta: unstable</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        โหลดนานมาก / ค้างที่ "Getting Server Info"
+        <span class="arrow">▼</span>
+      </div>
+      <div class="faq-a">ครั้งแรกจะนานเพราะต้องโหลด 220 mods — รอ 2-5 นาที ถ้าเกิน 5 นาทีลอง Subscribe collection ให้ครบก่อนแล้ว Join ใหม่</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        "Invalid username"
+        <span class="arrow">▼</span>
+      </div>
+      <div class="faq-a">ห้ามใช้ชื่อ "Admin" — เปลี่ยนเป็นชื่ออื่น เช่นชื่อเล่นของตัวเอง</div>
+    </div>
+
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        เข้าได้แต่แลค / กระตุก
+        <span class="arrow">▼</span>
+      </div>
+      <div class="faq-a">รอสักครู่ให้เกมโหลด mod ทั้งหมด ครั้งแรกอาจกระตุกช่วงแรก ถ้ายังแลคลองลด Graphics Settings ลง</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <div class="footer-logo">LAMEAD LITE</div>
+  <div class="footer-links">
+    <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3662909244" target="_blank">Steam Collection</a>
+    <a href="#join">วิธีเข้าเล่น</a>
+    <a href="#server">Server Address</a>
+  </div>
+  <p class="footer-copy">THIS IS HOW YOU DIED. 💀</p>
+</footer>
+
+<!-- ═══ JAVASCRIPT ═══ -->
+<script>
+// ── Copy address ──
+function copyAddr() {
+  navigator.clipboard.writeText('alberto-aerobic.with.playit.plus').then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ คัดลอกแล้ว!';
+    btn.style.background = 'var(--neon)';
+    setTimeout(() => { btn.textContent = '📋 คัดลอก Address'; btn.style.background = ''; }, 2000);
+  });
+}
+
+// ── FAQ toggle ──
+function toggleFaq(el) {
+  el.parentElement.classList.toggle('open');
+}
+
+// ── Navbar scroll effect ──
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ── Scroll reveal ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── Floating particles ──
+const pc = document.getElementById('particles');
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.animationDuration = (8 + Math.random() * 15) + 's';
+  p.style.animationDelay = Math.random() * 10 + 's';
+  p.style.width = p.style.height = (1 + Math.random() * 2) + 'px';
+  if (Math.random() > 0.5) p.style.background = 'var(--neon)';
+  pc.appendChild(p);
+}
+</script>
+</body>
+</html>
